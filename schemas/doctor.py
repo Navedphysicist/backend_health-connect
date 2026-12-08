@@ -6,26 +6,23 @@ class AddressSchema(BaseModel):
     line1: str
     line2: Optional[str] = None
 
-    model_config = {
-        "from_attributes": True
-    }
+    class Config:
+        from_attributes = True
 
 
 class SpecialitySchema(BaseModel):
     title: str
     icon: str
 
-    model_config = {
-        "from_attributes": True
-    }
+    class Config:
+        from_attributes = True
 
 
 class DepartmentResponse(BaseModel):
     departments: List[SpecialitySchema]
 
-    model_config = {
-        "from_attributes": True
-    }
+    class Config:
+        from_attributes = True
 
 
 class DoctorCreate(BaseModel):
@@ -52,6 +49,5 @@ class DoctorResponse(BaseModel):
     speciality: SpecialitySchema
     available: bool
 
-    model_config = {
-        "from_attributes": True
-    }
+    class Config:
+        from_attributes = True

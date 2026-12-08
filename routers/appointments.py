@@ -5,7 +5,7 @@ from database import get_db
 from models.appointment import DbAppointment
 from models.doctor import DbDoctor
 from schemas.appointment import AppointmentCreate, Appointment, AppointmentWithDoctor
-from utils.token_utils import get_current_user
+from utils.auth_token import get_current_user
 from routers.auth import oauth2_scheme
 from utils.email_utils import send_appointment_confirmation
 
@@ -16,14 +16,14 @@ router = APIRouter(
 
 
 @router.post("/", response_model=Appointment)
-async def create_appointment(
+def create_appointment(
     request: AppointmentCreate,
     db: Session = Depends(get_db),
     token: str = Depends(oauth2_scheme)
 ):
     try:
         # Get current user
-        current_user = await get_current_user(token, db)
+        current_user = get_current_user(token, db)
 
         # Check if doctor exists
         doctor = db.query(DbDoctor).filter(
@@ -51,15 +51,6 @@ async def create_appointment(
         db.add(new_appointment)
         db.commit()
         db.refresh(new_appointment)
-
-        # Get doctor details for email
-        doctor = db.query(DbDoctor).filter(
-            DbDoctor.id == request.doctor_id).first()
-        if not doctor:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Doctor not found"
-            )
 
     
         doctor_details = {
@@ -95,13 +86,13 @@ async def create_appointment(
 
 
 @router.get("", response_model=List[AppointmentWithDoctor])
-async def get_user_appointments(
+def get_user_appointments(
     db: Session = Depends(get_db),
     token: str = Depends(oauth2_scheme)
 ):
     try:
         # Get current user
-        current_user = await get_current_user(token, db)
+        current_user = get_current_user(token, db)
 
         # Get appointments with complete doctor details
         appointments = db.query(DbAppointment).filter(
@@ -116,7 +107,6 @@ async def get_user_appointments(
 
         result = []
         for appt in appointments:
-            try:
                 # Get doctor details
                 doctor = db.query(DbDoctor).filter(
                     DbDoctor.id == appt.doctor_id).first()
@@ -128,11 +118,6 @@ async def get_user_appointments(
                             doctor=doctor
                         )
                     )
-            except Exception as inner_error:
-                # Log the error but continue processing other appointments
-                print(
-                    f"Error processing appointment {appt.id}: {str(inner_error)}")
-                continue
 
         if not result:
             raise HTTPException(

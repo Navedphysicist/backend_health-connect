@@ -5,20 +5,9 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from config import settings
 from models import DbUser
-from schemas.token import TokenData
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
-    """
-    Create a JWT access token.
-
-    Args:
-        data (dict): Data to encode in the token
-        expires_delta (Optional[timedelta]): Token expiration time
-
-    Returns:
-        str: Encoded JWT token
-    """
     to_encode = data.copy()
 
     if expires_delta:
@@ -34,20 +23,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return encoded_jwt
 
 
-async def get_current_user(token: str, db: Session) -> DbUser:
-    """
-    Get the current user from the JWT token.
-
-    Args:
-        token (str): JWT token
-        db (Session): Database session
-
-    Returns:
-        DbUser: User object
-
-    Raises:
-        HTTPException: If token is invalid or user not found
-    """
+def get_current_user(token: str, db: Session) -> DbUser:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -59,13 +35,10 @@ async def get_current_user(token: str, db: Session) -> DbUser:
         username: str = payload.get("sub")
         if username is None:
             raise credentials_exception
-        token_data = TokenData(username=username)
     except JWTError:
         raise credentials_exception
 
-    user = db.query(DbUser).filter(
-        DbUser.username == token_data.username).first()
+    user = db.query(DbUser).filter(DbUser.username == username).first()
     if user is None:
         raise credentials_exception
-
     return user

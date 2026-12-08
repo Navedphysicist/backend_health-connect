@@ -8,14 +8,14 @@ class DbDoctor(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
-    about = Column(String, nullable=True)
-    address = Column(JSON, nullable=False)
+    about = Column(String)
+    address = Column(JSON)
     available = Column(Boolean, default=True)
-    degree = Column(String, nullable=False)
-    experience = Column(String, nullable=False)
-    fees = Column(Integer, nullable=False)
-    image = Column(String, nullable=True)
-    speciality = Column(JSON, nullable=False)
+    degree = Column(String)
+    experience = Column(String)
+    fees = Column(Integer)
+    image = Column(String)
+    speciality = Column(JSON)
 
     # Relationships
     appointments = relationship("DbAppointment", back_populates="doctor")

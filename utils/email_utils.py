@@ -8,7 +8,7 @@ from config import settings
 from jinja2 import Environment, FileSystemLoader
 
 # Setup Jinja2 environment
-template_dir = Path(__file__).parent.parent / "templates"
+template_dir = Path("/Users/navedkhan/Desktop/demo1_backend_health_connect/templates")
 env = Environment(loader=FileSystemLoader(str(template_dir)))
 
 
@@ -18,16 +18,6 @@ def generate_otp() -> str:
 
 
 def send_verification_email(email: str, otp: str) -> bool:
-    """
-    Send a verification email with OTP using HTML template.
-
-    Args:
-        email (str): Recipient's email address
-        otp (str): OTP code to be sent
-
-    Returns:
-        bool: True if email was sent successfully, False otherwise
-    """
     try:
         # Get the email template
         template = env.get_template("email_verification.html")
@@ -58,20 +48,7 @@ def send_verification_email(email: str, otp: str) -> bool:
 
 
 def send_appointment_confirmation(user_email: str, user_name: str, doctor_name: str, date_time: str, doctor_details: dict) -> bool:
-    
-    """
-    Send an appointment confirmation email using HTML template.
 
-    Args:
-        user_email (str): Recipient's email address
-        user_name (str): Name of the user
-        doctor_name (str): Name of the doctor
-        date_time (str): Appointment date and time
-        doctor_details (dict): Dictionary containing doctor's details
-
-    Returns:
-        bool: True if email was sent successfully, False otherwise
-    """
     try:
         # Get the email template
         template = env.get_template("appointment_confirmation.html")

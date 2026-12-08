@@ -11,6 +11,5 @@ class ContactCreate(BaseModel):
 class ContactResponse(ContactCreate):
     id: int
 
-    model_config = {
-        "from_attributes": True
-    }
+    class Config:
+        from_attributes = True

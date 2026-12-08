@@ -21,15 +21,14 @@ class UserLogin(BaseModel):
 class User(UserBase):
     id: int
 
-    model_config = {
-        "from_attributes": True
-    }
+    class Config:
+        from_attributes = True
 
-
+        
 class UserWithAppointments(User):
     appointments: List[AppointmentDetail] = []
 
-    model_config = {
-        "from_attributes": True,
-        "arbitrary_types_allowed": True
-    }
+    class Config:
+        from_attributes = True
+        arbitrary_types_allowed: True
+    

@@ -14,7 +14,7 @@ router = APIRouter(
 
 
 @router.get("/department/{department_name}", response_model=List[DoctorResponse])
-async def get_doctors_by_department(
+def get_doctors_by_department(
     department_name: str,
     db: Session = Depends(get_db)
 ):
@@ -41,8 +41,6 @@ async def get_doctors_by_department(
 
         return matching_doctors
     except Exception as e:
-        if isinstance(e, HTTPException):
-            raise e
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to fetch doctors: {str(e)}"
@@ -50,7 +48,7 @@ async def get_doctors_by_department(
 
 
 @router.get("/department", response_model=DepartmentResponse)
-async def get_departments(
+def get_departments(
     db: Session = Depends(get_db)
 ):
     try:
@@ -65,7 +63,7 @@ async def get_departments(
 
         # Convert to list of SpecialitySchema
         departments = [
-            SpecialitySchema(title=title, icon=icon)
+             {"title": title, "icon": icon}
             for title, icon in sorted(unique_departments)
         ]
 
@@ -78,7 +76,7 @@ async def get_departments(
 
 
 @router.get("/{doctor_id}", response_model=DoctorResponse)
-async def get_doctor_by_id(
+def get_doctor_by_id(
     doctor_id: int,
     db: Session = Depends(get_db)
 ):
@@ -91,8 +89,6 @@ async def get_doctor_by_id(
             )
         return doctor
     except Exception as e:
-        if isinstance(e, HTTPException):
-            raise e
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to fetch doctor: {str(e)}"
@@ -100,7 +96,7 @@ async def get_doctor_by_id(
 
 
 @router.get("", response_model=List[DoctorResponse])
-async def get_all_doctors(db: Session = Depends(get_db)):
+def get_all_doctors(db: Session = Depends(get_db)):
     try:
         doctors = db.query(DbDoctor).all()
         return doctors
@@ -112,7 +108,7 @@ async def get_all_doctors(db: Session = Depends(get_db)):
 
 
 @router.post("", response_model=DoctorResponse, status_code=status.HTTP_201_CREATED)
-async def create_doctor(
+def create_doctor(
     doctor: DoctorCreate,
     db: Session = Depends(get_db),
     token: str = Depends(oauth2_scheme)

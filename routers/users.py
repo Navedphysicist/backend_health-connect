@@ -4,7 +4,7 @@ from database import get_db
 from models import DbDoctor
 from schemas.user import UserWithAppointments
 from schemas.appointment import AppointmentDetail
-from utils.token_utils import get_current_user
+from utils.auth_token import get_current_user
 from routers.auth import oauth2_scheme
 
 
@@ -15,12 +15,12 @@ router = APIRouter(
 
 
 @router.get("/profile", response_model=UserWithAppointments)
-async def get_user_profile(
+def get_user_profile(
     db: Session = Depends(get_db),
     token: str = Depends(oauth2_scheme)
 ):
     # Get current user
-    current_user = await get_current_user(token, db)
+    current_user = get_current_user(token, db)
 
     try:
         # Get appointments with doctor details
@@ -55,8 +55,6 @@ async def get_user_profile(
         return response
 
     except Exception as e:
-        if isinstance(e, HTTPException):
-            raise e
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to fetch user profile: {str(e)}"
